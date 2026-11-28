@@ -25,7 +25,7 @@ Requiere Docker Compose y OpenSSL. Desde la raíz del repositorio, si no existe 
 test -f .env || (umask 077; printf 'DORE_DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env)
 docker compose up -d db
 docker compose ps
-docker compose exec db psql -U dore -d dore -c '\\dt'
+docker compose exec db psql -U dore -d dore -c "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;"
 docker compose exec db psql -U dore -d dore -c 'SELECT * FROM store_settings;'
 ```
 
