@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { products, MIN_ORDER, money, cartTotal, stockAvailable, createDemoOrder } from "@/lib/commerce";
+import { useDemoStore, updateDemoStore } from "@/lib/demo-store";
+import Link from "next/link";
 
 const categories = [
   { name: "Aros", number: "01", kind: "earrings", description: "Pequeños detalles, grandes momentos." },
@@ -38,35 +41,39 @@ function Jewel({ kind }: { kind: JewelKind }) {
   );
 }
 
-const products = [
-  { id: "demo-01", kind: "earrings", name: "Aros Aura", price: 59000 },
-  { id: "demo-02", kind: "necklace", name: "Collar Éclat", price: 89000 },
-  { id: "demo-03", kind: "bracelet", name: "Pulsera Lumière", price: 69000 },
-  { id: "demo-04", kind: "ring", name: "Anillo Esencia", price: 49000 },
-  { id: "demo-05", kind: "earrings", name: "Aros Celeste", price: 79000 },
-  { id: "demo-06", kind: "necklace", name: "Collar Amélie", price: 99000 },
-] as const;
-
-const MIN_ORDER = 100000;
-const money = (value: number) => "Gs. " + new Intl.NumberFormat("es-PY").format(value);
 
 export default function Home() {
   const [filter, setFilter] = useState<JewelKind | "all">("all");
   const [query, setQuery] = useState("");
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const state = useDemoStore();
+  const { cart, orders } = state;
+  const [checkout, setCheckout] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const selected = products.filter((p) => (filter === "all" || p.kind === filter) && p.name.toLocaleLowerCase("es").includes(query.trim().toLocaleLowerCase("es")));
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
-  const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] || 0), 0);
+  const total = cartTotal(cart);
   function changeQuantity(id: string, change: number) {
-    setCart((previous) => {
-      const next = { ...previous };
-      const qty = Math.max(0, (next[id] || 0) + change);
-      if (qty === 0) delete next[id];
-      else next[id] = qty;
-      return next;
+    updateDemoStore(previous => {
+      const next = { ...previous.cart };
+      const qty = Math.min(stockAvailable(id,previous.orders),Math.max(0,(next[id] || 0) + change));
+      if (!qty) delete next[id]; else next[id] = qty;
+      return {...previous,cart:next};
     });
-    setMessage(change > 0 ? "Producto agregado a tu bolsa de prueba." : "Bolsa de prueba actualizada.");
+    setMessage("Bolsa de prueba actualizada.");
+    setConfirmation("");
+  }
+  function confirmOrder() {
+    try {
+      let reference = "";
+      updateDemoStore(previous => {
+        const order = createDemoOrder(previous);
+        reference = order.id;
+        return { cart: {}, orders: [order,...previous.orders] };
+      });
+      setConfirmation(reference);
+      setCheckout(false);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "No se pudo registrar la simulación."); }
   }
   return (
     <>
@@ -132,7 +139,7 @@ export default function Home() {
           <div className="product-grid">
             {selected.map((p) => <article className="product-card" key={p.id}>
               <div className={`category-art category-${p.kind}`}><span className="category-number">DEMO</span><Jewel kind={p.kind} /></div>
-              <div className="product-info"><h3>{p.name}</h3><p>{money(p.price)}</p><button type="button" className="add-button" onClick={() => changeQuantity(p.id, 1)}>Agregar a la bolsa <span aria-hidden="true">+</span></button></div>
+              <div className="product-info"><h3>{p.name}</h3><p>{money(p.price)}</p><p className="stock-label">{stockAvailable(p.id,orders) ? `${stockAvailable(p.id,orders)} disponibles (demo)` : "Agotado (demo)"}</p><button type="button" className="add-button" disabled={(cart[p.id] || 0) >= stockAvailable(p.id,orders)} onClick={() => changeQuantity(p.id, 1)}>{(cart[p.id] || 0) >= stockAvailable(p.id,orders) ? "Sin más unidades" : "Agregar a la bolsa"} <span aria-hidden="true">+</span></button></div>
             </article>)}
           </div>
           {selected.length === 0 && <p className="empty-state">No encontramos productos. Probá con otra búsqueda.</p>}
@@ -145,13 +152,15 @@ export default function Home() {
               {count === 0 && <p>Tu bolsa está vacía.</p>}
               {products.filter((p) => cart[p.id]).map((p) => <div className="bag-row" key={p.id}>
                 <div><strong>{p.name}</strong><div>{money(p.price * cart[p.id])}</div></div>
-                <div className="quantity"><button type="button" aria-label={`Quitar una unidad de ${p.name}`} onClick={() => changeQuantity(p.id, -1)}>−</button><span>{cart[p.id]}</span><button type="button" aria-label={`Agregar una unidad de ${p.name}`} onClick={() => changeQuantity(p.id, 1)}>+</button></div>
+                <div className="quantity"><button type="button" aria-label={`Quitar una unidad de ${p.name}`} onClick={() => changeQuantity(p.id, -1)}>−</button><span>{cart[p.id]}</span><button type="button" aria-label={`Agregar una unidad de ${p.name}`} disabled={cart[p.id] >= stockAvailable(p.id,orders)} onClick={() => changeQuantity(p.id, 1)}>+</button></div>
               </div>)}
               <div className="bag-total"><strong>Subtotal</strong><strong>{money(total)}</strong></div>
               <progress value={Math.min(total, MIN_ORDER)} max={MIN_ORDER} aria-label="Progreso hacia el pedido mínimo" />
               <p role="status">{total < MIN_ORDER ? `Te faltan ${money(MIN_ORDER - total)} para alcanzar el mínimo.` : "¡Alcanzaste el mínimo de compra!"}</p>
-              <button type="button" className="add-button" disabled>Checkout próximamente</button>
-              <p className="preview-note">No se realizan pedidos ni cobros reales. La bolsa se reinicia al recargar.</p>
+              <button type="button" className="add-button" disabled={total < MIN_ORDER} onClick={() => setCheckout(v => !v)}>{checkout ? "Cerrar resumen" : "Continuar al checkout de prueba"} <span aria-hidden="true">→</span></button>
+              {checkout && total >= MIN_ORDER && <div className="checkout-preview"><h3>Confirmar simulación</h3><p>Subtotal de productos: {money(total)}. Envío no calculado. No ingreses datos personales ni realices transferencias.</p><button className="add-button" type="button" onClick={confirmOrder}>Registrar pedido de prueba</button></div>}
+              {confirmation && <p className="order-success" role="status">Pedido simulado registrado: {confirmation}. No se realizó ningún cobro. <Link href="/admin">Ver panel de prueba →</Link></p>}
+              <p className="preview-note">La bolsa y los pedidos de prueba se guardan en este navegador si permite almacenamiento local. No se realizan ventas reales.</p>
             </div>
           </div>
         </section>
@@ -166,7 +175,7 @@ export default function Home() {
         <div className="section-wrap footer-inner">
           <a className="brand" href="#inicio" aria-label="DORÉ, volver al inicio">DORÉ<span>SEMIJOYAS</span></a>
           <p>Diseñada para acompañar tu esencia.</p>
-          <p>© 2026 DORÉ · Paraguay</p>
+          <p>© 2026 DORÉ · Paraguay · <Link href="/admin">Panel demo</Link></p>
         </div>
       </footer>
     </>
