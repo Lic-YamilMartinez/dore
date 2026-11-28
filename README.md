@@ -40,3 +40,11 @@ El esquema incorpora categorías, productos, variantes, imágenes, clientes, ped
 - Implementar transacciones de pedido: consultar precio y stock en servidor, validar mínimo, bloquear variantes, registrar líneas y movimientos, evitar pedidos duplicados y manejar cancelaciones.
 - Sustituir el catálogo de demostración y las imágenes provisionales por datos y fotos reales.
 - Configurar entrega, pagos, privacidad, políticas, seguridad, SEO y pruebas integrales. Retirar la simulación pública antes del lanzamiento.
+
+## Catálogo conectado y gestión local
+
+Tras esta actualización ejecutar `npm install` para actualizar package-lock.json (pg y @types/pg). Confirmar el lockfile antes de usar npm ci.
+
+Configurar DORE_ADMIN_PASSWORD (mínimo 16 caracteres) y DORE_SESSION_SECRET (mínimo 32 caracteres aleatorios) en .env sin compartirlos. Ejecutar el servidor local con `npm run dev -- --hostname 127.0.0.1`. Abrir http://127.0.0.1:3000/admin/productos y http://127.0.0.1:3000/catalogo. La portada / sigue en modo demo.
+
+Se usa pg directamente como primera capa de acceso, sin Prisma por ahora. El panel local tiene sesión firmada, cookie HttpOnly y control de origen; aún requiere endurecimiento y auditoría antes de producción (HTTPS, cookie Secure, rate limiting distribuido, gestión de usuarios, roles, revocación). No publicar ni guardar datos de clientes reales. El ABM gestiona una variante inicial por producto; despublicar en lugar de borrar. El stock se registra en movimientos. Las compras conectadas y fotografías están pendientes.

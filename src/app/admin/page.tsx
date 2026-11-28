@@ -13,7 +13,7 @@ export default function Admin() {
     <header className="admin-header"><Link className="brand" href="/">DORÉ<span>BUSINESS CENTER</span></Link><Link className="text-link" href="/">← Volver a la tienda</Link></header>
     <p className="eyebrow">Administración · entorno demostrativo</p>
     <h1>Tu negocio, en detalle.</h1>
-    <p className="admin-warning">Panel de prueba sin autenticación. Solo muestra datos ficticios de este navegador. No utilizar para información real.</p>
+    <Link className="primary-button" href="/admin/productos">Administrar productos en PostgreSQL →</Link><p className="admin-warning">Panel de prueba sin autenticación. Solo muestra datos ficticios de este navegador. No utilizar para información real.</p>
     <div className="admin-kpis">
       {[["Ventas simuladas",money(revenue)],["Pedidos",String(orders.length)],["Margen bruto",revenue ? percent(margin) : "—"],["Ticket promedio",orders.length ? money(Math.round(revenue/orders.length)) : "—"]].map(([label,value])=><article key={label}><p>{label}</p><strong>{value}</strong></article>)}
     </div>
