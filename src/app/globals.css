@@ -1,4 +1,4 @@
-@import "tailwindcss";
+
 
 :root {
   color-scheme: light;
@@ -12,12 +12,7 @@
   --line: #e6dacf;
   --serif: Georgia, "Times New Roman", serif;
 }
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-serif: var(--serif);
-}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; line-height: 1.6; }
@@ -87,3 +82,48 @@ h2 { font-size: clamp(2.2rem,4vw,3.8rem); line-height: 1.15; }
   .footer-inner { flex-direction: column; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+button,input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible,input:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+.bag-link { display: inline-flex; align-items: center; gap: .5rem; letter-spacing: .08em; }
+.bag-link span { background: #eaded0; border-radius: 50%; min-width: 1.65rem; min-height: 1.65rem; display: grid; place-items: center; font-size: .8rem; }
+.category-card h3 a:hover { color: var(--gold-ink); }
+.category-card h3 span { font-size: .85rem; margin-left: .25rem; }
+.shop { padding-top: 4rem; padding-bottom: 4rem; border-top: 1px solid var(--line); }
+.shop-controls { display: flex; justify-content: space-between; align-items: end; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.filters { display: flex; gap: .45rem; flex-wrap: wrap; }
+.filters button { background: transparent; color: var(--foreground); padding: .6rem .9rem; border: 1px solid var(--line); font-size: .82rem; }
+.filters button[aria-pressed="true"] { background: #6b5035; color: white; border-color: #6b5035; }
+.search-label { display: grid; gap: .25rem; font-size: .75rem; color: var(--muted); }
+.search-label input { border: 1px solid var(--line); background: white; color: var(--foreground); padding: .55rem .8rem; width: min(100%, 250px); }
+.product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; }
+.product-card { border: 1px solid var(--line); background: white; min-width: 0; }
+.product-card .category-art { aspect-ratio: 5 / 4; }
+.product-info { padding: 1.2rem; }
+.product-info h3 { font-size: 1.6rem; }
+.product-info p { color: var(--gold-ink); margin: .4rem 0 1rem; font-weight: 600; font-size: .9rem; }
+.add-button { display: flex; width: 100%; justify-content: space-between; gap: .5rem; text-align: left; background: #6b5035; color: white; border: 0; padding: .8rem 1rem; font-size: .83rem; }
+.add-button:not(:disabled):hover { background: #503b27; }
+.live-message { min-height: 1.5rem; font-size: .85rem; color: var(--gold-ink); }
+.empty-state { padding: 2rem 0; text-align: center; color: var(--muted); }
+.bag-section { background: #f1e7db; border-block: 1px solid var(--line); }
+.bag-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
+.bag-summary { background: var(--background); padding: 1.5rem; border: 1px solid var(--line); }
+.bag-summary p { font-size: .85rem; color: var(--muted); }
+.bag-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); font-size: .86rem; }
+.quantity { display: flex; align-items: center; gap: .7rem; }
+.quantity button { width: 2rem; height: 2rem; border: 1px solid var(--line); background: white; color: var(--foreground); }
+.bag-total { display: flex; justify-content: space-between; margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.bag-summary progress { width: 100%; accent-color: #795b32; }
+@media (max-width: 760px) {
+  .header-note.bag-link { display: inline-flex; justify-self: center; }
+  .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; }
+  .product-info { padding: .75rem; }
+  .product-info h3 { font-size: 1.2rem; }
+  .add-button { font-size: .75rem; padding: .7rem; }
+  .bag-inner { grid-template-columns: 1fr; gap: 1.5rem; }
+  .bag-summary { padding: 1rem; }
+}
+@media (max-width: 340px) { .product-grid { grid-template-columns: 1fr; } }

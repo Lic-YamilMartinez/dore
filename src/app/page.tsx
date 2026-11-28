@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 const categories = [
   { name: "Aros", number: "01", kind: "earrings", description: "Pequeños detalles, grandes momentos." },
   { name: "Collares", number: "02", kind: "necklace", description: "Una expresión de tu esencia." },
@@ -34,7 +38,36 @@ function Jewel({ kind }: { kind: JewelKind }) {
   );
 }
 
+const products = [
+  { id: "demo-01", kind: "earrings", name: "Aros Aura", price: 59000 },
+  { id: "demo-02", kind: "necklace", name: "Collar Éclat", price: 89000 },
+  { id: "demo-03", kind: "bracelet", name: "Pulsera Lumière", price: 69000 },
+  { id: "demo-04", kind: "ring", name: "Anillo Esencia", price: 49000 },
+  { id: "demo-05", kind: "earrings", name: "Aros Celeste", price: 79000 },
+  { id: "demo-06", kind: "necklace", name: "Collar Amélie", price: 99000 },
+] as const;
+
+const MIN_ORDER = 100000;
+const money = (value: number) => "Gs. " + new Intl.NumberFormat("es-PY").format(value);
+
 export default function Home() {
+  const [filter, setFilter] = useState<JewelKind | "all">("all");
+  const [query, setQuery] = useState("");
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [message, setMessage] = useState("");
+  const selected = products.filter((p) => (filter === "all" || p.kind === filter) && p.name.toLocaleLowerCase("es").includes(query.trim().toLocaleLowerCase("es")));
+  const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+  const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] || 0), 0);
+  function changeQuantity(id: string, change: number) {
+    setCart((previous) => {
+      const next = { ...previous };
+      const qty = Math.max(0, (next[id] || 0) + change);
+      if (qty === 0) delete next[id];
+      else next[id] = qty;
+      return next;
+    });
+    setMessage(change > 0 ? "Producto agregado a tu bolsa de prueba." : "Bolsa de prueba actualizada.");
+  }
   return (
     <>
       <a className="skip-link" href="#contenido">Ir al contenido</a>
@@ -44,10 +77,10 @@ export default function Home() {
           <a className="brand" href="#inicio" aria-label="DORÉ, inicio">DORÉ<span>SEMIJOYAS</span></a>
           <nav aria-label="Navegación principal">
             <a href="#inicio">Inicio</a>
-            <a href="#colecciones">Colecciones</a>
+            <a href="#colecciones">Colecciones</a><a href="#catalogo">Tienda</a>
             <a href="#nosotros">Nosotros</a>
           </nav>
-          <span className="header-note">PARAGUAY</span>
+          <a className="header-note bag-link" href="#bolsa" aria-label={`Bolsa de prueba, ${count} productos`}>Bolsa <span>{count}</span></a>
         </div>
       </header>
       <main id="contenido">
@@ -76,12 +109,51 @@ export default function Home() {
                   <span className="category-number">{category.number}</span>
                   <Jewel kind={category.kind} />
                 </div>
-                <h3>{category.name}</h3>
+                <h3><a href="#catalogo" onClick={() => { setFilter(category.kind); setQuery(""); }}>{category.name} <span aria-hidden="true">↗</span></a></h3>
                 <p>{category.description}</p>
               </article>
             ))}
           </div>
           <p className="preview-note collection-note">Ilustraciones conceptuales. Las fotografías y los productos reales se incorporarán en el catálogo.</p>
+        </section>
+        <section className="section-wrap shop" id="catalogo" aria-labelledby="shop-title">
+          <div className="section-heading">
+            <p className="eyebrow">Selección DORÉ</p>
+            <h2 id="shop-title">Tus próximos favoritos</h2>
+            <p>Catálogo demostrativo · nombres, precios e ilustraciones de prueba.</p>
+          </div>
+          <div className="shop-controls">
+            <div className="filters" role="group" aria-label="Filtrar por categoría">
+              <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>Todas</button>
+              {categories.map((c) => <button type="button" key={c.kind} aria-pressed={filter === c.kind} onClick={() => setFilter(c.kind)}>{c.name}</button>)}
+            </div>
+            <label className="search-label">Buscar producto<input type="search" placeholder="Ej. Collar" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          </div>
+          <div className="product-grid">
+            {selected.map((p) => <article className="product-card" key={p.id}>
+              <div className={`category-art category-${p.kind}`}><span className="category-number">DEMO</span><Jewel kind={p.kind} /></div>
+              <div className="product-info"><h3>{p.name}</h3><p>{money(p.price)}</p><button type="button" className="add-button" onClick={() => changeQuantity(p.id, 1)}>Agregar a la bolsa <span aria-hidden="true">+</span></button></div>
+            </article>)}
+          </div>
+          {selected.length === 0 && <p className="empty-state">No encontramos productos. Probá con otra búsqueda.</p>}
+          <p className="live-message" role="status">{message}</p>
+        </section>
+        <section className="bag-section" id="bolsa" aria-labelledby="bag-title">
+          <div className="section-wrap bag-inner">
+            <div><p className="eyebrow">Tu selección</p><h2 id="bag-title">Mi bolsa</h2><p>Simulación de compra. Pedido mínimo: {money(MIN_ORDER)}.</p><a className="text-link" href="#catalogo">Seguir explorando →</a></div>
+            <div className="bag-summary">
+              {count === 0 && <p>Tu bolsa está vacía.</p>}
+              {products.filter((p) => cart[p.id]).map((p) => <div className="bag-row" key={p.id}>
+                <div><strong>{p.name}</strong><div>{money(p.price * cart[p.id])}</div></div>
+                <div className="quantity"><button type="button" aria-label={`Quitar una unidad de ${p.name}`} onClick={() => changeQuantity(p.id, -1)}>−</button><span>{cart[p.id]}</span><button type="button" aria-label={`Agregar una unidad de ${p.name}`} onClick={() => changeQuantity(p.id, 1)}>+</button></div>
+              </div>)}
+              <div className="bag-total"><strong>Subtotal</strong><strong>{money(total)}</strong></div>
+              <progress value={Math.min(total, MIN_ORDER)} max={MIN_ORDER} aria-label="Progreso hacia el pedido mínimo" />
+              <p role="status">{total < MIN_ORDER ? `Te faltan ${money(MIN_ORDER - total)} para alcanzar el mínimo.` : "¡Alcanzaste el mínimo de compra!"}</p>
+              <button type="button" className="add-button" disabled>Checkout próximamente</button>
+              <p className="preview-note">No se realizan pedidos ni cobros reales. La bolsa se reinicia al recargar.</p>
+            </div>
+          </div>
         </section>
         <section className="story" id="nosotros" aria-labelledby="story-title">
           <div className="section-wrap story-inner">
