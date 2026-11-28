@@ -29,7 +29,7 @@ docker compose exec db psql -U dore -d dore -c "SELECT tablename FROM pg_tables 
 docker compose exec db psql -U dore -d dore -c 'SELECT * FROM store_settings;'
 ```
 
-PostgreSQL 17 expuesto solo en 127.0.0.1:5433; la contraseña local está en .env (ignorado por Git). El volumen conserva los datos. Los scripts db/init se ejecutan automáticamente solo cuando el volumen está vacío. No borrar el volumen para aplicar futuras migraciones.
+PostgreSQL 17 expuesto solo en 127.0.0.1:5435 (puerto configurable con DORE_DB_PORT en .env; el puerto interno sigue siendo 5432); la contraseña local está en .env (ignorado por Git). El volumen conserva los datos. Los scripts db/init se ejecutan automáticamente solo cuando el volumen está vacío. No borrar el volumen para aplicar futuras migraciones.
 
 El esquema incorpora categorías, productos, variantes, imágenes, clientes, pedidos, líneas, pagos, movimientos de inventario y parámetros comerciales. Los importes se guardan como enteros PYG; los costos y precios del pedido se conservan históricamente en sus líneas. El mínimo de compra y el margen objetivo se inicializan en Gs. 100.000 y 55%.
 

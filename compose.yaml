@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: dore
       POSTGRES_PASSWORD: ${DORE_DB_PASSWORD:?Define DORE_DB_PASSWORD in .env}
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${DORE_DB_PORT:-5435}:5432"
     volumes:
       - dore_pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
