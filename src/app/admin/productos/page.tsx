@@ -16,7 +16,25 @@ export default function ProductsAdmin(){
     try {const res=await fetch("/api/admin/products",{cache:"no-store"});if(res.ok)setData(await res.json());else{setData(null);if(res.status!==401)setMessage("No se pudo conectar con PostgreSQL.");}}
     catch{setMessage("Error de conexión.");}finally{setLoading(false);}
   }
-  useEffect(()=>{void load();},[]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/admin/products", { cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const result: Data | null = res.ok ? await res.json() : null;
+        if (controller.signal.aborted) return;
+        setData(result);
+        if (!res.ok && res.status !== 401) {
+          setMessage("No se pudo conectar con PostgreSQL.");
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMessage("Error de conexión.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
   async function send(body:object){
     const res=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     const result=await res.json();
