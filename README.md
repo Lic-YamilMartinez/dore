@@ -52,3 +52,6 @@ Se usa pg directamente como primera capa de acceso, sin Prisma por ahora. El pan
 ## Portada editorial DOREYA
 
 La portada / utiliza las fotos reales suministradas por la marca, en public/doreya-media/. Las fotografías aprobadas para difusión pública pueden versionarse en Git. Si aún no están en el repositorio, extraer el paquete de imágenes desde la raíz del proyecto y agregar únicamente public/doreya-media/ al commit. No agregar .env ni otros archivos privados. La portada presenta nombres provisionales sin precios ni stock inventados. /catalogo conserva el catálogo conectado a PostgreSQL; /demo conserva el carrito simulado. No publicar aún. Logo y tipografías son provisionales. Las imágenes faltantes muestran un mensaje de respaldo. Los datos del catálogo y las fotos editoriales aún no se vinculan por SKU.
+
+## Premium storefront v2
+Home con navegación por categorías, búsqueda, galería de cuatro posiciones y fichas /pieza/[slug]. Usa únicamente los 11 WebP ya versionados, sin inventar fotografías ni precios. Las posiciones vacías se deshabilitan hasta tener imágenes aprobadas. Las fichas son editoriales, todavía separadas del catálogo conectado /catalogo. Tipografías Bodoni Moda y Manrope declaradas con fallback local; los archivos de fuente no están incorporados. Validar lint, build y navegador antes de integrar.
