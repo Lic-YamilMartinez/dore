@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DORÉ | Semijoyas en Paraguay",
-  description: "Descubrí DORÉ, una marca de semijoyas que celebra tu esencia y la elegancia en cada detalle.",
+  title: "DOREYA | Semijoyas en Paraguay",
+  description: "Descubrí DOREYA, una marca de semijoyas que celebra tu esencia y la elegancia en cada detalle.",
   robots: { index: false, follow: false },
 };
 

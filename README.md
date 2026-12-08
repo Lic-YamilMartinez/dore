@@ -1,4 +1,4 @@
-# DORÉ Ecommerce
+# DOREYA Ecommerce
 
 Tienda propia de semijoyas en Paraguay. Next.js, React, TypeScript y CSS nativo.
 
@@ -45,6 +45,10 @@ El esquema incorpora categorías, productos, variantes, imágenes, clientes, ped
 
 Tras esta actualización ejecutar `npm install` para actualizar package-lock.json (pg y @types/pg). Confirmar el lockfile antes de usar npm ci.
 
-Configurar DORE_ADMIN_PASSWORD (mínimo 16 caracteres) y DORE_SESSION_SECRET (mínimo 32 caracteres aleatorios) en .env sin compartirlos. Ejecutar el servidor local con `npm run dev -- --hostname 127.0.0.1`. Abrir http://127.0.0.1:3000/admin/productos y http://127.0.0.1:3000/catalogo. La portada / sigue en modo demo.
+Configurar DORE_ADMIN_PASSWORD (mínimo 16 caracteres) y DORE_SESSION_SECRET (mínimo 32 caracteres aleatorios) en .env sin compartirlos. Ejecutar el servidor local con `npm run dev -- --hostname 127.0.0.1`. Abrir http://127.0.0.1:3000/admin/productos y http://127.0.0.1:3000/catalogo. La simulación anterior permanece en /demo.
 
 Se usa pg directamente como primera capa de acceso, sin Prisma por ahora. El panel local tiene sesión firmada, cookie HttpOnly y control de origen; aún requiere endurecimiento y auditoría antes de producción (HTTPS, cookie Secure, rate limiting distribuido, gestión de usuarios, roles, revocación). No publicar ni guardar datos de clientes reales. El ABM gestiona una variante inicial por producto; despublicar en lugar de borrar. El stock se registra en movimientos. Las compras conectadas y fotografías están pendientes.
+
+## Portada editorial DOREYA
+
+La portada / utiliza las fotos reales suministradas por la marca, en public/doreya-media/ (ignoradas por Git). Extraer el paquete de imágenes desde la raíz del proyecto. La portada presenta nombres provisionales sin precios ni stock inventados. /catalogo conserva el catálogo conectado a PostgreSQL; /demo conserva el carrito simulado. No publicar aún. Logo y tipografías son provisionales. Las imágenes faltantes muestran un mensaje de respaldo. Los datos del catálogo y las fotos editoriales aún no se vinculan por SKU.

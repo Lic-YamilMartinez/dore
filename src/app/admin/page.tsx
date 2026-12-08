@@ -10,7 +10,7 @@ export default function Admin() {
   const margin = revenue ? (revenue-cost)/revenue : 0;
   const percent = (n:number) => (n*100).toFixed(1)+"%";
   return <main className="section-wrap admin-shell">
-    <header className="admin-header"><Link className="brand" href="/">DORÉ<span>BUSINESS CENTER</span></Link><Link className="text-link" href="/">← Volver a la tienda</Link></header>
+    <header className="admin-header"><Link className="brand" href="/">DOREYA<span>BUSINESS CENTER</span></Link><Link className="text-link" href="/">← Volver a la tienda</Link></header>
     <p className="eyebrow">Administración · entorno demostrativo</p>
     <h1>Tu negocio, en detalle.</h1>
     <Link className="primary-button" href="/admin/productos">Administrar productos en PostgreSQL →</Link><p className="admin-warning">Panel de prueba sin autenticación. Solo muestra datos ficticios de este navegador. No utilizar para información real.</p>
