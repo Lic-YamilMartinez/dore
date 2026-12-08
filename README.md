@@ -55,3 +55,6 @@ La portada / utiliza las fotos reales suministradas por la marca, en public/dore
 
 ## Premium storefront v2
 Home con navegación por categorías, búsqueda, galería de cuatro posiciones y fichas /pieza/[slug]. Usa únicamente los 11 WebP ya versionados, sin inventar fotografías ni precios. Las posiciones vacías se deshabilitan hasta tener imágenes aprobadas. Las fichas son editoriales, todavía separadas del catálogo conectado /catalogo. Tipografías Bodoni Moda y Manrope declaradas con fallback local; los archivos de fuente no están incorporados. Validar lint, build y navegador antes de integrar.
+
+## Premium storefront v3 — campañas
+Carrusel de tres campañas con fotos originales versionadas, intervalo de 7 segundos, pausa explícita y por foco/hover, desactivación por preferencias de movimiento reducido y pestaña oculta. Cambiar de campaña manualmente pausa la rotación. Sweet Heart: datos comerciales aportados por Tamara, Gs. 130.000, acero 316L, piedras Swarovski, solo cadena. Datos editoriales independientes de PostgreSQL; precio y disponibilidad deberán sincronizarse antes de habilitar compras. No se incluyen nuevos archivos de DORCA: revisar fidelidad y transferir los originales aprobados antes de incorporarlos. Mantener las fotos reales como referencia de escala. Pruebas locales pendientes.

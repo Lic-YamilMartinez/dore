@@ -14,7 +14,7 @@ export function PieceGallery({views,large=false}:{views:View[];large?:boolean}){
    {available.length>1&&<><button type="button" className="pg-prev" onClick={()=>move(-1)} aria-label="Foto anterior">‹</button><button type="button" className="pg-next" onClick={()=>move(1)} aria-label="Foto siguiente">›</button></>}
    {large&&current.file&&<a className="pg-zoom" href={"/doreya-media/"+current.file+".webp"} target="_blank" rel="noreferrer">Ampliar ↗</a>}
   </div>
-  <div className="pg-thumbs" aria-label="Vistas del producto">{views.map((v,i)=><button type="button" key={i} disabled={!v.file} aria-pressed={i===active} aria-label={v.label+(v.file?"":" (pendiente)")} title={v.label+(v.file?"":" · pendiente")} onClick={()=>setActive(i)}>{v.file?<Image src={"/doreya-media/"+v.file+".webp"} alt="" fill sizes="100px" unoptimized/>:<span>—</span>}</button>)}</div>
+  <div className="pg-thumbs" aria-label="Vistas del producto">{views.map((v,i)=>!large&&!v.file?null:<button type="button" key={i} disabled={!v.file} aria-pressed={i===active} aria-label={v.label+(v.file?"":" (pendiente)")} title={v.label+(v.file?"":" · pendiente")} onClick={()=>setActive(i)}>{v.file?<Image src={"/doreya-media/"+v.file+".webp"} alt="" fill sizes="100px" unoptimized/>:<span>—</span>}</button>)}</div>
   {large&&<p className="pg-label" aria-live="polite">{current.label} · {available.length} de 4 vistas disponibles</p>}
  </div>;
 }
